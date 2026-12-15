@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vxiee Loader</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;color:#eceef7;
+background:radial-gradient(circle at 30% 30%,#1d1a45,transparent 55%),radial-gradient(circle at 75% 75%,#0c2a3d,transparent 55%),#0a0a0f}
+.c{width:100%;max-width:420px;background:#13141d;border:1px solid #232638;border-radius:18px;padding:32px;box-shadow:0 20px 60px #0008}
+h1{font-size:24px}p{color:#8a8fa8;font-size:14px;margin:8px 0 20px}
+input,button{width:100%;border-radius:12px;padding:14px;font-size:15px}
+input{background:#0e0f16;border:1px solid #232638;color:#fff;outline:0}input:focus{border-color:#7c6cff}
+button{margin-top:14px;border:0;color:#fff;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#7c6cff,#38bdf8)}
+#m{min-height:20px;margin:14px 0 0;text-align:center}
+</style></head><body>
+<form class="c" id="f">
+<h1>Vxiee Loader</h1><p>Entre ta licence pour télécharger le launcher.</p>
+<input id="k" placeholder="Clé (VX-...)" autocomplete="off" spellcheck="false">
+<button>Télécharger</button><p id="m" role="status"></p>
+</form>
+<script>
+const PUB="xK6ZQha/cI+cZt1NhhWtcA4FcD1l4uHi3dKxRVIk0MM=", URL_EXE="https://github.com/034db/vxiee/releases/latest/download/VxieeLoader.exe";
+function b32(s){const A="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";let bits=0,v=0,out=[];
+ for(const c of s){const i=A.indexOf(c);if(i<0)throw 0;v=((v<<5)|i)&0xffffff;bits+=5;if(bits>=8){bits-=8;out.push((v>>bits)&255)}}
+ return new Uint8Array(out)}
+async function check(key){
+ let s=key.toUpperCase().replace(/[-\s]/g,"");if(!s.startsWith("VX"))return "Clé invalide";
+ let raw;try{raw=b32(s.slice(2))}catch(e){return "Clé invalide"}
+ if(raw.length!==79)return "Clé invalide";
+ let pk;try{pk=await crypto.subtle.importKey("raw",Uint8Array.from(atob(PUB),c=>c.charCodeAt(0)),{name:"Ed25519"},false,["verify"])}
+ catch(e){return "Navigateur trop ancien : mets-le à jour"}
+ if(!await crypto.subtle.verify({name:"Ed25519"},pk,raw.slice(15),raw.slice(0,15)))return "Clé invalide";
+ const exp=(raw[1]<<8)|raw[2];if(exp&&exp*86400000<Date.now())return "Clé expirée";
+ return ""}
+document.getElementById("f").onsubmit=async e=>{e.preventDefault();const m=document.getElementById("m");
+ const err=await check(document.getElementById("k").value);
+ m.style.color=err?"#f87171":"#34d399";m.textContent=err||"Clé valide, le téléchargement commence...";
+ if(!err)location.href=URL_EXE};
+</script></body></html>
