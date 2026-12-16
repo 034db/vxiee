@@ -1,0 +1,11 @@
+VXIEE LOADER - login + comptes + generateur de cles prive (aucune triche)
+
+1) Installe Python 3.11+ (cocher "Add to PATH"), puis dans ce dossier :
+   pip install pyside6-essentials cryptography pyinstaller
+2) python keygen.py init        -> cree private.key (TON SECRET) + pubkey.py. Une seule fois !
+3) python keygen.py gen         -> sort une cle a vie. Options : --days 30 | --hwid CODE_PC | --count 10
+4) Double-clic sur build.bat    -> dist\VxieeLoader.exe (a donner aux gens)
+
+NE DONNE JAMAIS : keygen.py, private.key. Sauvegarde private.key (si perdu = plus de nouvelles cles).
+Inscription = pseudo + mot de passe + cle. Comptes stockes en local (%APPDATA%\VxieeLoader), mots de passe haches PBKDF2.
+Limite : tout est hors-ligne, une cle ne peut pas etre revoquee a distance (pour ca il faudrait un petit serveur).
